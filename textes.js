@@ -31,5 +31,23 @@ const SOURCES = [
   ["Gras d'après photo","Un outil de laboratoire se trompe d'environ 2 points face à un scanner médical. Une IA grand public n'est pas testée ainsi : lis une fourchette, jamais un chiffre exact.","Majmudar et coll., 2022","https://pmc.ncbi.nlm.nih.gov/articles/PMC9243018"],
   ["Métabolisme","Équations de Mifflin-St Jeor, ou de Katch-McArdle si tu as pris tes mesures au mètre. L'appli les corrige ensuite avec ton poids et tes repas réels.","Formules classiques, erreur courante de 10 %",""],
   ["Gras au mètre ruban","Formule de la marine américaine (Hodgdon et Beckett) : tour de cou, taille et hanches. Marge d'environ 4 points.","Formule classique",""],
-  ["Repères supposés","Vitesse de prise selon le niveau, seuils de silhouette, séries visées et rythme des records sont des repères de terrain, pas des preuves.","À ajuster avec tes résultats",""]
+  ["Quand monter la charge","Monter de 2 à 10 % dès que tu fais 1 à 2 reps de plus que prévu. L'appli ne dépasse jamais 10 %, ni 5 kg pour le haut du corps, ni 10 kg pour les jambes.","Collège américain de médecine du sport, 2009","https://pubmed.ncbi.nlm.nih.gov/19204579/"],
+  ["Charge ou répétitions","Sur 8 semaines, ajouter des reps a fait grossir le muscle autant qu'ajouter du poids. Une semaine sans kilo en plus n'est donc pas perdue.","Plotkin et coll., 2022","https://pubmed.ncbi.nlm.nih.gov/36199287/"],
+  ["Semaine légère","Les sportifs de force en font une toutes les 5 à 6 semaines. Mais une semaine sans rien du tout a freiné la force dans un essai : l'appli garde donc tes charges et coupe seulement les séries, quand la fatigue le demande.","Bell 2023, Rogerson 2024, Coleman 2024","https://pubmed.ncbi.nlm.nih.gov/38274324/"],
+  ["Après une coupure","Après 10 semaines d'arrêt, le niveau d'avant est revenu en 5 semaines environ. Les baisses proposées (10, 20 ou 30 %) sont des repères prudents.","Halonen et coll., 2024","https://pubmed.ncbi.nlm.nih.gov/39364857/"],
+  ["Sommeil et force","Dormir 6 h ou moins fait baisser les performances du lendemain, tous sports confondus.","Craven et coll., 2022","https://pmc.ncbi.nlm.nih.gov/articles/PMC9584849/"],
+  ["Force en perte de poids","En déficit, la force progresse presque autant, mais pas le muscle. L'appli ralentit la hausse par prudence.","Murphy et Koehler, 2022","https://pubmed.ncbi.nlm.nih.gov/34623696/"],
+  ["Débutant, puis plus lent","Les gains de force sont rapides la première année, puis ralentissent nettement. D'où des hausses plus petites selon ton niveau.","Steele et coll., 14 690 personnes","https://sportrxiv.org/index.php/server/preprint/view/69"],
+  ["Repères supposés","Vitesse de prise selon le niveau, seuils de silhouette, séries visées et rythme des records, batterie et niveaux de jeu sont des repères de terrain, pas des preuves.","À ajuster avec tes résultats",""]
+];
+// Vidéos analysées par Gemini (existence et titres vérifiés ; chiffres repris de son résumé)
+const VIDEOS = [
+  ["Everyone Is Confused About Progressive Overload","Jeff Nippard","k0J8URJfUTg","Une rep de plus sur une seule série, c'est déjà progresser."],
+  ["Why You're Not Building Muscle","Renaissance Periodization","MOO2nzNiAh4","Environ 1 à 2,5 kg sur la barre, 4,5 kg à la presse, ou une rep si le palier est trop grand."],
+  ["The Best Way to Train While On A Fat Loss Diet","Renaissance Periodization","vxdQbLZfkJc","En régime, divise le rythme par deux."],
+  ["The BEST Progressive Overload Way","House of Hypertrophy","l-IOxNL81O4","Monter les reps ou la charge donne un muscle comparable."],
+  ["The Hidden Power Of Dips","FitnessFAQs","0FySPc3O9Mk","10 dips propres avant d'ajouter du lest."],
+  ["Building muscle with calisthenics is simple","FitnessFAQs","5HNUxQodtSM","Quand 3 × 12 passe, ajoute 2,5 kg et repars à 8."],
+  ["Guide complet au poids du corps","Calisthenics Bonhomme","RdnGdx63Qcw","Monte jusqu'à 5 × 12, puis prends une variante plus dure."],
+  ["Le 5/3/1","Thepanash","9yu81KjpnK8","En cycle de force : 2 à 3 kg toutes les 1 à 2 semaines."]
 ];

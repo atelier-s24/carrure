@@ -1,6 +1,6 @@
 // Tous les calculs de l'appli. Aucune donnée ne sort du téléphone.
 let S = null;
-const NEUF = () => ({v:1, debut:null, p:null, poids:[], mens:[], sante:{}, manger:{}, seances:[], progs:[], exos:{}, bilans:[], sem:{}, dettes:[], pauses:[], hab:{}, defis:[], objs:[], favs:[], xp:0, journal:[], course:{}, sauve:null});
+const NEUF = () => ({v:1, debut:null, p:null, poids:[], mens:[], sante:{}, manger:{}, seances:[], progs:[], exos:{}, bilans:[], sem:{}, dettes:[], pauses:[], hab:{}, defis:[], objs:[], favs:[], xp:0, journal:[], course:{}, plans:{}, troph:{}, boss:0, sauve:null});
 const CLE = "carrure-1";
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); return true; } catch (e) { return false; } };
 const ouvrir = () => { try { S = Object.assign(NEUF(), JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { S = NEUF(); } };
@@ -204,24 +204,12 @@ function prochaineSeance(lieu) {
   const sem = seancesSem(), fs = sem.filter(s => s.lieu === "s").length, fr = sem.filter(s => s.lieu === "r").length;
   return l.slice().sort((a, b) => { if (!lieu) { const ra = a.lieu === "s" ? fs >= S.p.nSalle : fr >= S.p.nStreet, rb = b.lieu === "s" ? fs >= S.p.nSalle : fr >= S.p.nStreet; if (ra !== rb) return ra ? 1 : -1; } return (der[a.id] || 0) - (der[b.id] || 0); })[0];
 }
-const histo = x => S.seances.filter(s => s.ex.some(e => e.x === x && e.s.length)).sort((a, b) => a.t - b.t).map(s => ({d:s.d, t:s.t, s:somme1(s.ex.filter(e => e.x === x).map(e => e.s))}));
+const histo = x => S.seances.filter(s => s.ex.some(e => e.x === x && e.s.length)).sort((a, b) => a.t - b.t).map(s => ({d:s.d, t:s.t, ress:s.ress, rir:(s.ex.find(e => e.x === x) || {}).rir, s:somme1(s.ex.filter(e => e.x === x).map(e => e.s))}));
 const somme1 = l => [].concat(...l);
 const unRM = ([r, k]) => k * (1 + Math.min(r, 15) / 30);
-const perf = (x, serie) => EX(x)[5] === "kg" ? unRM(serie) : serie[0];
+// Avec du lest, ton propre poids compte dans l'effort
+const perf = (x, serie) => EX(x)[5] !== "kg" ? serie[0] : x === "tracl" || x === "dipsl" ? unRM([serie[0], serie[1] + poidsActuel()]) - poidsActuel() : unRM(serie);
 const meilleure = (x, h = histo(x)) => h.length ? Math.max(...somme1(h.map(y => y.s)).map(z => perf(x, z))) : null;
-// Surcharge progressive : que faire la prochaine fois ?
-function conseilExo(x) {
-  const X = EX(x), h = histo(x), u = X[5], [mi, ma] = [X[6], X[7]];
-  if (!h.length) return {txt:u === "kg" ? "Première fois : prends un poids que tu pourrais soulever 2 fois de plus que " + ma + "." : "Première fois : arrête-toi quand il t'en reste 2 en réserve.", r:mi, k:null};
-  const d = h[h.length - 1].s, k = Math.max(...d.map(z => z[1] || 0)), rs = d.map(z => z[0]), tout = rs.every(r => r >= ma), bas = moy(rs) < mi;
-  if (u === "kg") {
-    if (tout) { const pas = k < 15 ? 1 : k < 60 ? 2.5 : mus(X[3]).some(m => ["quadri", "fessiers", "ischio"].includes(m)) ? 5 : 2.5; return {txt:"Toutes tes séries à " + ma + " : monte à " + nb(k + pas, 1) + " kg.", r:mi, k:k + pas, monte:true}; }
-    if (bas) return {txt:"Trop lourd la dernière fois : reste à " + nb(k, 1) + " kg ou baisse d'un cran, et vise " + mi + " reps propres.", r:mi, k};
-    return {txt:"Garde " + nb(k, 1) + " kg et ajoute 1 rep à une série.", r:Math.min(ma, Math.min(...rs) + 1), k};
-  }
-  if (tout) { const c = CHEMINS.find(c => c.e.some(e => e[0] === x)), i = c ? c.e.findIndex(e => e[0] === x) : -1, sv = c && c.e[i + 1]; return {txt:sv ? "Tu maîtrises : passe à « " + EX(sv[0])[0] + " »." : "Tu maîtrises : ralentis la descente à 3 secondes ou ajoute du poids.", r:ma, k:null, monte:true}; }
-  return {txt:"Dernière fois : " + rs.join(", ") + (u === "sec" ? " s" : "") + ". Vise 1 de plus sur une série.", r:Math.min(ma, Math.min(...rs) + 1), k:null};
-}
 function etapeChemin(c) { let i = 0; for (const [x, o] of c.e) { const h = histo(x), ok = h.some(y => y.s.filter(z => z[0] >= o).length >= (EX(x)[5] === "kg" ? 1 : 3)) || (S.valides || []).includes(x); if (!ok) break; i++; } return i; }
 
 /* ---------- Discipline : semaines, dettes, points ---------- */
@@ -229,9 +217,6 @@ const enPause = (l) => S.pauses.some(p => p.de <= plus(l, 6) && (p.a || "9999") 
 const pauseActive = () => S.pauses.find(p => p.de <= jour() && (!p.a || p.a >= jour()));
 const dettes = () => S.dettes.filter(d => !d.fait);
 const enRetard = () => dettes().some(d => d.limite < jour());
-function gagner(n, pourquoi) { const g = enRetard() && n > 0 ? Math.round(n / 2) : n; S.xp = Math.max(0, S.xp + g); S.journal.unshift({d:jour(), n:g, t:pourquoi}); S.journal = S.journal.slice(0, 60); return g; }
-const RANGS = [[0, "Barre à vide", "gris"], [300, "Disque de 5 kg", "blanc"], [900, "Disque de 10 kg", "vert"], [2000, "Disque de 15 kg", "jaune"], [4000, "Disque de 20 kg", "bleu"], [7500, "Disque de 25 kg", "rouge"], [13000, "Barre chargée", "jaune"]];
-function rang() { let i = 0; RANGS.forEach((r, j) => { if (S.xp >= r[0]) i = j; }); const sv = RANGS[i + 1]; return {i, nom:RANGS[i][1], c:RANGS[i][2], reste:sv ? sv[0] - S.xp : 0, part:sv ? (S.xp - RANGS[i][0]) / (sv[0] - RANGS[i][0]) : 1, suivant:sv ? sv[1] : null}; }
 // Chaque semaine finie est comptée ; ce qui manque devient une dette, 2 au maximum
 function cloturer() {
   if (!S.debut || !S.p) return; const cette = lundi(); let l = lundi(S.debut); if (S.debut > plus(l, 1)) l = plus(l, 7);
@@ -254,6 +239,7 @@ function rappels(h = new Date().getHours()) {
   const fs = seancesSem().length, rest = 7 - ((new Date().getDay() + 6) % 7), der = dernierPoids(), sa = S.sante[jour()] || {};
   r(dettes().length, "Tu dois encore " + (dettes().length > 1 ? "2 rattrapages" : "1 rattrapage") + ". 20 minutes et c'est réglé.", "dette", "Rattraper");
   r(nPlan() - fs >= rest && nPlan() > fs && !pauseActive(), "Il reste " + rest + " jour" + (rest > 1 ? "s" : "") + " et " + (nPlan() - fs) + " séance" + (nPlan() - fs > 1 ? "s" : "") + " : c'est aujourd'hui que ça se joue.", "seance", "Y aller");
+  r(planSemaine().mode === "leger", "Semaine légère : moitié des séries, sans forcer. C'est prévu, pas de la paresse.", "seance", "Y aller");
   r(h < 11 && (!der || ecart(der.d, jour()) >= 3), "Pèse-toi ce matin, après les toilettes et avant de manger.", "poids", "Noter");
   r(mange && !(H.fruit > 0) && h >= 9, "Mange un fruit, tu n'en as pas encore mangé aujourd'hui.", "fruit", "C'est fait");
   r(mange && (H.eau || 0) < cibleEau() * borne((h - 7) / 14, 0, 1) - 1, "Bois un grand verre d'eau maintenant.", "eau", "C'est bu");

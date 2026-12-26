@@ -1,5 +1,5 @@
 // L'appli s'ouvre depuis le téléphone, même sans réseau. Change le numéro à CHAQUE mise à jour : tous les fichiers sont alors repris d'un coup.
-const V = "carrure-1", F = ["./","index.html","style.css","titre.woff2","texte.woff2","exos.js","textes.js","recettes.js","moteur.js","corps.js","sante.js","graph.js","appli.js","manifest.json","rappels.ics","icone-180.png","icone-192.png","icone-512.png"];
+const V = "carrure-2", F = ["./","index.html","style.css","titre.woff2","texte.woff2","exos.js","textes.js","recettes.js","moteur.js","progres.js","corps.js","sante.js","graph.js","appli.js","manifest.json","rappels.ics","icone-180.png","icone-192.png","icone-512.png"];
 const OUTIL = /^https:\/\/(cdn\.jsdelivr\.net\/npm\/@mediapipe|storage\.googleapis\.com\/mediapipe-models)\//;
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, {cache:"reload"})))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => /^carrure-\d/.test(k) && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
